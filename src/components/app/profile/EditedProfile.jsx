@@ -1,6 +1,7 @@
 import { IoSearch } from "react-icons/io5";
 import Button from "../../common/Button";
 import Input from "../../common/Input";
+import StateCitySelect from "../../common/StateCitySelect";
 import { BiArrowBack } from "react-icons/bi";
 import { auth } from "../../../assets/export";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -29,6 +30,8 @@ export default function EditedProfile({ setIsEditProfile }) {
   const [name, setName] = useState(allUserData?.name || "");
   const [username, setUsername] = useState(allUserData?.username || "");
   const [email, setEmail] = useState(allUserData?.email || "");
+  const [state, setState] = useState(allUserData?.state || "");
+  const [city, setCity] = useState(allUserData?.city || "");
   const [school, setSchool] = useState(allUserData?.school || "");
   const [college, setCollege] = useState(allUserData?.college || "");
   const [bio, setBio] = useState(allUserData?.bio || "");
@@ -298,6 +301,8 @@ export default function EditedProfile({ setIsEditProfile }) {
       formData.append("username", username);
     }
 
+    formData.append("state", state ? state.trim() : "");
+    formData.append("city", city ? city.trim() : "");
     formData.append("school", school ? school.trim() : "");
     formData.append("college", college ? college.trim() : "");
     formData.append("bio", bio);
@@ -339,6 +344,8 @@ export default function EditedProfile({ setIsEditProfile }) {
       setUsername(allUserData.username || "");
       setOriginalUsername(allUserData.username || "");
       setEmail(allUserData.email || "");
+      setState(allUserData.state || "");
+      setCity(allUserData.city || "");
       setSchool(allUserData.school || "");
       setCollege(allUserData.college || "");
       setBio(allUserData.bio || "");
@@ -526,6 +533,18 @@ export default function EditedProfile({ setIsEditProfile }) {
           placeholder="Text goes here"
           maxLength={400}
           className="w-full h-[200px] border border-gray-300 rounded-[12px] p-2"
+        />
+      </div>
+
+      {/* State & City */}
+      <div className="w-full py-2">
+        <StateCitySelect
+          state={state}
+          city={city}
+          onChange={({ state: nextState, city: nextCity }) => {
+            setState(nextState);
+            setCity(nextCity);
+          }}
         />
       </div>
 

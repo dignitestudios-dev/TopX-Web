@@ -6,6 +6,7 @@ import { PersonalValues } from "../../init/onboarding/signupValues";
 import Button from "../common/Button";
 import { BiArrowBack } from "react-icons/bi";
 import Input from "../common/Input";
+import StateCitySelect from "../common/StateCitySelect";
 import { PersonalSchema } from "../../schema/onboarding/PersonalSchema";
 import { useDispatch, useSelector } from "react-redux";
 import { checkUsername, completeProfile } from "../../redux/slices/onboarding.slice";
@@ -183,6 +184,12 @@ export default function PersonalDetails({ name, email, handleNext, handlePreviou
       }
       formData.append("dob", values.dateOfBirth);
       formData.append("gender", values.gender === "other" && values.genderOther ? values.genderOther : values.gender);
+      if (values.state && values.state.trim()) {
+        formData.append("state", values.state.trim());
+      }
+      if (values.city && values.city.trim()) {
+        formData.append("city", values.city.trim());
+      }
       if (values.school && values.school.trim()) {
         formData.append("school", values.school.trim());
       }
@@ -448,6 +455,16 @@ export default function PersonalDetails({ name, email, handleNext, handlePreviou
                 </div>
               )}
             </div>
+
+            {/* State & City */}
+            <StateCitySelect
+              state={values.state}
+              city={values.city}
+              onChange={({ state: nextState, city: nextCity }) => {
+                setFieldValue("state", nextState);
+                setFieldValue("city", nextCity);
+              }}
+            />
 
             {/* School */}
             <div className="flex flex-col gap-1">

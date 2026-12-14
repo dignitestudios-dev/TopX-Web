@@ -168,6 +168,7 @@ export default function AddStore({ handleNext }) {
               onClose={() => setOpenModal(false)}
               page={selectedPage}
               onSave={handleSaveToCollection}
+              disableRedirect={true}
             />
           )}
         </div>

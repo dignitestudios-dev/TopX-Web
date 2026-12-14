@@ -14,6 +14,8 @@ export const PersonalValues = {
     gender: "",
     genderOther: "",
     profileImage: "",
+    state: "",
+    city: "",
     school: "",
     college: "",
     bio: "",

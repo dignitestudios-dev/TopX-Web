@@ -189,14 +189,15 @@ const SearchItem = () => {
     });
   };
   const handleSaveToCollection = ({ selectedCollections }) => {
-    dispatch(
+    return dispatch(
       addPageToCollections({
         collections: selectedCollections,
         page: selectedPage._id,
       }),
-    ).then(() => {
+    ).then((res) => {
       dispatch(setApiTrigger(true));
       setOpenModal(false);
+      return res;
     });
   };
 

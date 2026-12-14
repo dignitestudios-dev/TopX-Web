@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { MapPin } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllUserData } from "../../redux/slices/auth.slice";
 import FollowersFollowingModal from "../global/FollowersFollowingModal";
@@ -157,8 +158,16 @@ const Profilecard = () => {
           >
             {cleanUsername}
           </p>
-          {(allUserData?.school || allUserData?.college) && (
+          {(allUserData?.city || allUserData?.state || allUserData?.school || allUserData?.college) && (
             <div className="flex flex-col gap-1 text-[12px] text-gray-600 font-medium mt-2">
+              {(allUserData.city || allUserData.state) && (
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#E55B1B] flex-shrink-0" />
+                  <span className="truncate">
+                    {[allUserData.city, allUserData.state].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+              )}
               {allUserData.school && (
                 <div className="flex items-center gap-1.5">
                   <img src={schoolIcon} alt="School" className="w-3.5 h-3.5 object-contain flex-shrink-0" />

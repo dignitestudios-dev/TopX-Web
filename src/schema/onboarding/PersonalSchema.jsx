@@ -95,6 +95,8 @@ export const PersonalSchema = Yup.object().shape({
       }
     ),
 
+  state: Yup.string().max(100, "State cannot exceed 100 characters.").optional(),
+  city: Yup.string().max(100, "City cannot exceed 100 characters.").optional(),
   school: Yup.string().max(100, "School name cannot exceed 100 characters.").optional(),
   college: Yup.string().max(100, "College name cannot exceed 100 characters.").optional(),
 

@@ -61,18 +61,19 @@ export default function Trending() {
   }, [dispatch, postsPage]);
 
   const handleSaveToCollection = ({ selectedCollections }) => {
-    dispatch(
+    return dispatch(
       addPageToCollections({
         collections: selectedCollections,
         page: selectedPage._id,
       }),
-    ).then(() => {
+    ).then((res) => {
       // Refresh collections
       dispatch(getMyCollections({ page: 1, limit: 100 }));
 
       dispatch(fetchTrendingPages({ page: 1, limit: 10 }));
       dispatch(fetchRecommendedPages({ page: 1, limit: 10 }));
       setOpenModal(false);
+      return res;
     });
   };
 

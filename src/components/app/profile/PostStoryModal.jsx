@@ -188,21 +188,21 @@ export default function PostStoryModal({
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden p-6 animate-in fade-in zoom-in duration-200">
               {/* Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-gray-100">
+                <div className="flex items-start gap-2.5 min-w-0">
                   {typeof onBack === "function" && (
                     <button
                       type="button"
                       onClick={onBack}
                       disabled={postsLoading}
-                      className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors cursor-pointer"
+                      className="w-8 h-8 shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors cursor-pointer mt-0.5"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                   )}
                   <div>
-                    <h2 className="text-xl font-bold text-gray-900">
-                      Select Page
+                    <h2 className="text-[17px] leading-snug font-bold text-gray-900">
+                      Select a topic page you want to hold your posts in
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
                       Select a page to publish your{" "}
@@ -212,7 +212,7 @@ export default function PostStoryModal({
                 </div>
                 <button
                   onClick={handleClose}
-                  className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
+                  className="w-8 h-8 shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors mt-0.5"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -245,7 +245,7 @@ export default function PostStoryModal({
                       </div>
                       <div>
                         <span className="text-orange-600 font-semibold text-sm block">
-                          Create New Page
+                          Create a topic page to post under.
                         </span>
                         <span className="text-[11px] text-gray-400">
                           Add a new topic page to post to
@@ -284,8 +284,8 @@ export default function PostStoryModal({
                         onClick={handleCreateNewPage}
                         className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold py-3 px-5 rounded-xl text-sm transition-all shadow-sm active:scale-98 cursor-pointer"
                       >
-                        <Plus size={18} />
-                        <span>Create New Page</span>
+                        <Plus size={18} className="shrink-0" />
+                        <span>Create a topic page to post under.</span>
                       </button>
                     </div>
                   ) : filteredPages.length > 0 ? (

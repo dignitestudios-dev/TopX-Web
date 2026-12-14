@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X, Check, Search, Lock, Globe } from "lucide-react";
+import { X, Check, Search, Lock, Globe, Image as ImageIcon, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { FaPlus } from "react-icons/fa6";
 import SkeletonCard from "./SkeletonCard";
@@ -326,74 +326,97 @@ const CreateSubscriptionModal = ({ isOpen, onClose, onSave, page }) => {
   return createPortal(
     <>
       {/* Main Create Modal */}
-      <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[100]">
-        <div className="bg-white w-[400px] py-4 rounded-2xl shadow-xl overflow-hidden">
+      <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[100] p-4">
+        <div className="bg-white w-full max-w-[400px] p-6 rounded-3xl shadow-xl overflow-hidden relative">
           {/* Header */}
-          <div className="flex items-start justify-between gap-3 border-b px-5 py-3">
-            <h2 className="text-[17px] font-semibold">
-              Create an Interest you want to hold your interests in.
+          <div className="relative flex items-center justify-center mb-5">
+            <h2 className="text-[19px] font-bold text-[#181818] text-center px-7">
+              Create New Interest
             </h2>
             <button
               onClick={handleCloseModal}
-              className="text-gray-500 hover:text-gray-700 shrink-0 mt-0.5"
+              className="absolute right-0 text-gray-500 hover:text-gray-700 cursor-pointer"
             >
               <X size={22} />
             </button>
           </div>
 
           {/* ================= CREATE MODE ============ ===== */}
-          <div className="p-3">
+          <div>
             {!creating ? (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {/* Upload Image */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center">
                   <div
                     onClick={() => setIsOptionsModalOpen(true)}
-                    className={`w-28 h-28 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-orange-400 transition-all relative group select-none ${
-                      errors.image ? "ring-2 ring-red-500" : ""
-                    }`}
+                    className="relative inline-block cursor-pointer group select-none"
                   >
-                    {imagePreview ? (
-                      isEmoji(imagePreview) ? (
-                        <span className="text-5xl select-none flex items-center justify-center">
-                          {imagePreview}
-                        </span>
+                    <div
+                      className={`w-24 h-24 rounded-full border-2 border-dashed flex items-center justify-center overflow-hidden transition-all ${
+                        errors.image
+                          ? "border-red-500 bg-red-50/40"
+                          : "border-[#E87A48] bg-[#FFF4EE] group-hover:bg-[#FFE9DC]"
+                      }`}
+                    >
+                      {imagePreview ? (
+                        isEmoji(imagePreview) ? (
+                          <span className="text-5xl select-none flex items-center justify-center">
+                            {imagePreview}
+                          </span>
+                        ) : (
+                          <img
+                            src={imagePreview}
+                            className="w-full h-full object-cover rounded-full"
+                            alt="Preview"
+                          />
+                        )
                       ) : (
-                        <img
-                          src={imagePreview}
-                          className="w-full h-full object-cover"
-                          alt="Preview"
+                        <ImageIcon
+                          className="w-7 h-7 text-[#E0591F]"
+                          strokeWidth={1.8}
                         />
-                      )
-                    ) : (
-                      <div className="flex flex-col items-center justify-center text-center px-2 gap-1.5">
-                        <FaPlus className="text-orange-500 text-xl" />
-                        <span className="text-[11px] font-medium text-gray-600 leading-tight">
-                          Upload an image
-                        </span>
-                      </div>
-                    )}
+                      )}
+                    </div>
+                    <div className="absolute bottom-0 right-0 z-10 w-7 h-7 bg-[#222222] text-white rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                      <Plus className="w-4 h-4" strokeWidth={2.5} />
+                    </div>
                     <input
                       ref={fileInputRef}
                       type="file"
+                      accept="image/*"
                       className="hidden"
                       onChange={handleImageUpload}
                     />
                   </div>
 
+                  <p className="text-[12.5px] text-gray-400 text-center mt-2.5">
+                    Tap above to upload a picture for your interest
+                  </p>
+
                   {errors.image && (
-                    <p className="text-red-500 text-sm">{errors.image}</p>
+                    <p className="text-red-500 text-xs text-center mt-1">
+                      {errors.image}
+                    </p>
                   )}
                 </div>
 
+                {/* Description */}
+                <p className="text-[14px] text-[#565656] leading-snug pt-1">
+                  Create an interest to hold the Topic Pages you wish to follow.
+                </p>
+
                 {/* Name Input */}
                 <div>
-                  <label className="text-sm font-semibold">
-                    Interest Page Name
+                  <label className="block text-[14px] font-semibold text-[#2B2B2B] mb-2">
+                    New Interest Name
                   </label>
                   <input
-                    className="w-full mt-1 border rounded-xl p-3 bg-gray-100 text-gray-800 focus:outline-none focus:border-orange-500"
-                    placeholder="Enter name here"
+                    className={`w-full rounded-2xl px-4 py-3.5 bg-[#EAEAEA] text-[14px] text-gray-800 placeholder:text-gray-500 border transition-all focus:outline-none focus:bg-white ${
+                      errors.name
+                        ? "border-red-500"
+                        : "border-transparent focus:border-orange-500"
+                    }`}
+                    placeholder="Enter Interest Page Name Here."
                     value={collectionName}
                     onChange={(e) => {
                       setCollectionName(e.target.value);
@@ -401,7 +424,7 @@ const CreateSubscriptionModal = ({ isOpen, onClose, onSave, page }) => {
                     }}
                   />
                   {errors.name && (
-                    <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                    <p className="text-red-500 text-xs mt-1.5">{errors.name}</p>
                   )}
                 </div>
 
@@ -410,7 +433,7 @@ const CreateSubscriptionModal = ({ isOpen, onClose, onSave, page }) => {
                   type="button"
                   onClick={handleCreateSubscription}
                   disabled={isCreatingCollection || isLoading}
-                  className="w-full bg-orange-600 text-white py-3 rounded-xl hover:bg-orange-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed font-medium"
+                  className="w-full bg-[#DE4B12] text-white py-3.5 rounded-2xl hover:bg-[#c9410e] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed font-semibold text-[15px] mt-1"
                 >
                   {isCreatingCollection || isLoading ? (
                     <>

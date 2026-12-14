@@ -362,7 +362,7 @@ export default function UploadPostStory({
                   <textarea
                     value={bodyText}
                     onChange={(e) => setBodyText(e.target.value)}
-                    placeholder="Write your content here..."
+                    placeholder="Enter a description for your post."
                     rows="4"
                     className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500 resize-none transition-all"
                   />

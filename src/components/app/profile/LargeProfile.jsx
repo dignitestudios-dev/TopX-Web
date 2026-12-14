@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Edit, MessageCircle } from "lucide-react";
+import { Edit, MapPin, MessageCircle } from "lucide-react";
 import { profilehigh, schoolIcon, collegeIcon } from "../../../assets/export";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllUserData } from "../../../redux/slices/auth.slice";
@@ -145,8 +145,16 @@ export default function LargeProfile({
               ) : null}
             </div>
           </div>
-          {(userRecord.school || userRecord.college) && (
+          {(userRecord.city || userRecord.state || userRecord.school || userRecord.college) && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-gray-700 font-medium pt-1">
+              {(userRecord.city || userRecord.state) && (
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-[#DE4B12] flex-shrink-0" />
+                  <span>
+                    {[userRecord.city, userRecord.state].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+              )}
               {userRecord.school && (
                 <div className="flex items-center gap-1.5">
                   <img

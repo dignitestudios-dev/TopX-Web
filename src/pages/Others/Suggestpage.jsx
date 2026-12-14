@@ -87,15 +87,16 @@ export default function Suggestpage() {
   };
 
   const handleSaveToCollection = ({ selectedCollections }) => {
-    dispatch(
+    return dispatch(
       addPageToCollections({
         collections: selectedCollections,
         page: selectedPage._id,
       }),
-    ).then(() => {
+    ).then((res) => {
       dispatch(getMyCollections({ page: 1, limit: 100 }));
       dispatch(fetchRecommendedPages({ page: 1, limit: 12 }));
       setOpenModal(false);
+      return res;
     });
   };
 

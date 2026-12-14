@@ -616,7 +616,7 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
 
   // Save to collection handler
   const handleSaveToCollection = ({ selectedCollections }) => {
-    dispatch(
+    return dispatch(
       addPageToCollections({
         collections: selectedCollections,
         page: pageId,
@@ -629,6 +629,7 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
         toast.success("Page subscribed to interest pages successfully")
         dispatch(getMyCollections({ page: 1, limit: 100 }));
       }
+      return res;
     });
   };
 

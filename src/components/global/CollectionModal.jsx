@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { IoClose } from "react-icons/io5";
+import { Image as ImageIcon, Plus } from "lucide-react";
 import { FaPlus } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa6";
 import SkeletonCard from "../global/SkeletonCard";
 import { getMyCollections, createCollection, addPageToCollections } from "../../redux/slices/collection.slice";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router";
 import ProfilePictureModal from "../app/profile/ProfilePictureModal";
 import EmojiPickerModal from "../app/profile/EmojiPickerModal";
 import Avatar from "../common/Avatar";
@@ -16,6 +18,7 @@ export default function CollectionModal({
     onClose,
     onSave,
     page,
+    disableRedirect = false,
 }) {
     const [creating, setCreating] = useState(false);
     const [collectionName, setCollectionName] = useState("");
@@ -28,9 +31,12 @@ export default function CollectionModal({
 
     const [errors, setErrors] = useState({ name: "", image: "" });
     const [isCreatingCollection, setIsCreatingCollection] = useState(false);
+    const [isSavingSubscription, setIsSavingSubscription] = useState(false);
     const [searchTerm, setSearchTerm] = useState(""); // Added search term state
 
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const location = useLocation();
 
     const {
         allcollections,
@@ -39,13 +45,38 @@ export default function CollectionModal({
     } = useSelector((state) => state.collections);
 
     // FINAL SAVE
-    const handleFinalSave = () => {
-        dispatch(addPageToCollections({
-            collections: selectedCollections,
-            page: page?._id,
-        })).then(() => {
-            onClose();
-        });
+    const handleFinalSave = async () => {
+        if (selectedCollections.length === 0 || isSavingSubscription) return;
+
+        const targetPageId = page?._id || page?.id;
+        try {
+            setIsSavingSubscription(true);
+            let saveResult;
+            if (typeof onSave === "function") {
+                saveResult = await onSave({ selectedCollections });
+            } else {
+                saveResult = await dispatch(
+                    addPageToCollections({
+                        collections: selectedCollections,
+                        page: targetPageId,
+                    })
+                );
+                onClose();
+            }
+
+            if (saveResult?.error) return;
+
+            if (
+                !disableRedirect &&
+                targetPageId &&
+                !location.pathname.startsWith("/auth") &&
+                location.pathname !== `/trending-page-detail/${targetPageId}`
+            ) {
+                navigate(`/trending-page-detail/${targetPageId}`);
+            }
+        } finally {
+            setIsSavingSubscription(false);
+        }
     };
 
     // Load collections when opened
@@ -184,14 +215,14 @@ export default function CollectionModal({
     return (
         <>
             <div className="fixed inset-0 rounded-2xl bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
-                <div className="bg-white w-[90%] max-w-md rounded-2xl p-6 animate-zoomIn relative shadow-xl">
+                <div className="bg-white w-[90%] max-w-[400px] rounded-3xl p-6 animate-zoomIn relative shadow-xl">
 
-                    <button className="absolute top-3 right-3 text-gray-500" onClick={onClose}>
+                    <button className="absolute top-5 right-5 text-gray-500 hover:text-gray-700 cursor-pointer" onClick={onClose}>
                         <IoClose className="text-2xl" />
                     </button>
 
-                    <h2 className="text-center text-xl font-bold mb-4 px-6">
-                        {creating ? "Create an Interest you want to hold your interests in." : "Organize Your Interest!"}
+                    <h2 className="text-center text-[19px] font-bold text-[#181818] mb-5 px-7">
+                        {creating ? "Create New Interest" : "Organize Your Interest!"}
                     </h2>
                     {!creating && page?.name && (
                         <p className="text-slate-500 text-sm text-center mb-2">
@@ -201,46 +232,68 @@ export default function CollectionModal({
 
                     {/* ================= CREATE MODE ================= */}
                     {creating ? (
-                        <div className="space-y-5">
+                        <div className="space-y-4">
 
                             {/* Upload Image */}
-                            <div className="flex flex-col items-center gap-2">
+                            <div className="flex flex-col items-center">
                                 <div
                                     onClick={() => setIsOptionsModalOpen(true)}
-                                    className={`w-28 h-28 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-orange-400 transition-all select-none ${
-                                        errors.image ? "ring-2 ring-red-500" : ""
-                                    }`}
+                                    className="relative inline-block cursor-pointer group select-none"
                                 >
-                                    {imagePreview ? (
-                                        isEmoji(imagePreview) ? (
-                                            <span className="text-5xl select-none flex items-center justify-center">
-                                                {imagePreview}
-                                            </span>
+                                    <div
+                                        className={`w-24 h-24 rounded-full border-2 border-dashed flex items-center justify-center overflow-hidden transition-all ${
+                                            errors.image
+                                                ? "border-red-500 bg-red-50/40"
+                                                : "border-[#E87A48] bg-[#FFF4EE] group-hover:bg-[#FFE9DC]"
+                                        }`}
+                                    >
+                                        {imagePreview ? (
+                                            isEmoji(imagePreview) ? (
+                                                <span className="text-5xl select-none flex items-center justify-center">
+                                                    {imagePreview}
+                                                </span>
+                                            ) : (
+                                                <img src={imagePreview} className="w-full h-full object-cover rounded-full" />
+                                            )
                                         ) : (
-                                            <img src={imagePreview} className="w-full h-full object-cover" />
-                                        )
-                                    ) : (
-                                        <div className="flex flex-col items-center justify-center text-center px-2 gap-1.5">
-                                            <FaPlus className="text-orange-500 text-xl" />
-                                            <span className="text-[11px] font-medium text-gray-600 leading-tight">
-                                                Upload an image
-                                            </span>
-                                        </div>
-                                    )}
-                                    <input ref={fileInputRef} type="file" className="hidden" onChange={handleImageUpload} />
+                                            <ImageIcon
+                                                className="w-7 h-7 text-[#E0591F]"
+                                                strokeWidth={1.8}
+                                            />
+                                        )}
+                                    </div>
+                                    <div className="absolute bottom-0 right-0 z-10 w-7 h-7 bg-[#222222] text-white rounded-full flex items-center justify-center shadow-sm border-2 border-white">
+                                        <Plus className="w-4 h-4" strokeWidth={2.5} />
+                                    </div>
+                                    <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
                                 </div>
 
+                                <p className="text-[12.5px] text-gray-400 text-center mt-2.5">
+                                    Tap above to upload a picture for your interest
+                                </p>
+
                                 {errors.image && (
-                                    <p className="text-red-500 text-sm">{errors.image}</p>
+                                    <p className="text-red-500 text-xs text-center mt-1">{errors.image}</p>
                                 )}
                             </div>
 
+                            {/* Description */}
+                            <p className="text-[14px] text-[#565656] leading-snug pt-1">
+                                Create an interest to hold the Topic Pages you wish to follow.
+                            </p>
+
                             {/* Name Input */}
                             <div>
-                                <label className="text-sm font-semibold">Interest Page Name</label>
+                                <label className="block text-[14px] font-semibold text-[#2B2B2B] mb-2">
+                                    New Interest Name
+                                </label>
                                 <input
-                                    className="w-full mt-1 border rounded-xl p-3 bg-gray-100"
-                                    placeholder="Enter name here"
+                                    className={`w-full rounded-2xl px-4 py-3.5 bg-[#EAEAEA] text-[14px] text-gray-800 placeholder:text-gray-500 border transition-all focus:outline-none focus:bg-white ${
+                                        errors.name
+                                            ? "border-red-500"
+                                            : "border-transparent focus:border-orange-500"
+                                    }`}
+                                    placeholder="Enter Interest Page Name Here."
                                     value={collectionName}
                                     onChange={(e) => {
                                         setCollectionName(e.target.value);
@@ -248,7 +301,7 @@ export default function CollectionModal({
                                     }}
                                 />
                                 {errors.name && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                                    <p className="text-red-500 text-xs mt-1.5">{errors.name}</p>
                                 )}
                             </div>
 
@@ -257,7 +310,7 @@ export default function CollectionModal({
                                 type="button"
                                 onClick={handleCreateCollection}
                                 disabled={isCreatingCollection || isLoading}
-                                className="w-full bg-orange-600 text-white py-3 rounded-xl hover:bg-orange-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed font-medium"
+                                className="w-full bg-[#DE4B12] text-white py-3.5 rounded-2xl hover:bg-[#c9410e] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed font-semibold text-[15px] mt-1"
                             >
                                 {isCreatingCollection || isLoading ? (
                                     <>
@@ -348,15 +401,22 @@ export default function CollectionModal({
 
                             {/* FINAL SAVE BUTTON */}
                             <button
-                                onClick={() => onSave({ selectedCollections })}
-                                disabled={selectedCollections.length === 0}
-                                className={`w-full mt-5 py-3 rounded-xl text-white 
-                             ${selectedCollections.length === 0
+                                onClick={handleFinalSave}
+                                disabled={selectedCollections.length === 0 || isSavingSubscription}
+                                className={`w-full mt-5 py-3 rounded-xl text-white flex items-center justify-center gap-2
+                             ${selectedCollections.length === 0 || isSavingSubscription
                                         ? "bg-gray-400 cursor-not-allowed"
-                                        : "bg-orange-600 cursor-pointer"
+                                        : "bg-orange-600 cursor-pointer hover:bg-orange-700"
                                     }`}
                             >
-                                Save
+                                {isSavingSubscription ? (
+                                    <>
+                                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                        <span>Saving...</span>
+                                    </>
+                                ) : (
+                                    "Save"
+                                )}
                             </button>
                         </>
                     )}
