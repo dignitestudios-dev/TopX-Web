@@ -85,6 +85,7 @@ export default function PageCreateModal({
         return;
       }
       setUploadedImage(file);
+      setErrors((prev) => ({ ...prev, image: "" }));
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result);
@@ -95,6 +96,7 @@ export default function PageCreateModal({
 
   const handleSelectEmoji = async (emojiUrl) => {
     setPreviewImage(emojiUrl);
+    setErrors((prev) => ({ ...prev, image: "" }));
     try {
       const file = await emojiUrlToFile(emojiUrl, "topic_page_emoji.png");
       if (file) {
@@ -151,6 +153,10 @@ export default function PageCreateModal({
     const newErrors = {};
     const trimmedName = (formData.name || "").trim();
 
+    if (!uploadedImage && !previewImage) {
+      newErrors.image = "Please upload an image or choose an emoji.";
+    }
+
     if (!trimmedName) {
       newErrors.name = "Name is required";
     } else if (trimmedName.length < 3) {
@@ -175,12 +181,6 @@ export default function PageCreateModal({
         newErrors.name =
           "A page with this name already exists. Please choose a different page name.";
       }
-    }
-
-    if (!(formData.about || "").trim()) {
-      newErrors.about = "About is required";
-    } else if ((formData.about || "").trim().length < 5) {
-      newErrors.about = "About must be at least 5 characters";
     }
 
     if (!formData.topic) {
@@ -241,7 +241,10 @@ export default function PageCreateModal({
       }
 
       fd.append("topic", topicValue);
-      fd.append("about", (formData.about || "").trim());
+      const trimmedAbout = (formData.about || "").trim();
+      if (trimmedAbout) {
+        fd.append("about", trimmedAbout);
+      }
       fd.append("pageType", formData.pageType);
 
       if (Array.isArray(formData.keywords)) {
@@ -429,13 +432,17 @@ export default function PageCreateModal({
                     {/* Image Upload */}
                     <div>
                       <label className="block text-sm font-medium text-gray-900 mb-2">
-                        Topic Page Type
+                        Topic Page Image <span className="text-red-500">*</span>
                       </label>
                       <div
                         onClick={() => setIsOptionsModalOpen(true)}
                         className="relative inline-block cursor-pointer group select-none"
                       >
-                        <div className="w-24 h-24 rounded-full border-2 border-dashed border-orange-400 flex items-center justify-center relative bg-orange-50/20 group-hover:bg-orange-50/50 transition-colors overflow-hidden">
+                        <div
+                          className={`w-28 h-28 rounded-full border-2 border-dashed flex items-center justify-center relative bg-orange-50/20 group-hover:bg-orange-50/50 transition-colors overflow-hidden ${
+                            errors.image ? "border-red-500" : "border-orange-400"
+                          }`}
+                        >
                           {previewImage ? (
                             isEmoji(previewImage) ? (
                               <span className="text-4xl select-none flex items-center justify-center">
@@ -449,7 +456,12 @@ export default function PageCreateModal({
                               />
                             )
                           ) : (
-                            <ImageIcon className="w-9 h-9 text-orange-400" />
+                            <div className="flex flex-col items-center justify-center text-center px-2 gap-1">
+                              <ImageIcon className="w-6 h-6 text-orange-400" />
+                              <span className="text-[11px] font-medium text-orange-500 leading-tight">
+                                Upload an image
+                              </span>
+                            </div>
                           )}
                         </div>
                         <div className="absolute bottom-0 right-0 z-10 w-7 h-7 bg-gray-900 text-white rounded-full flex items-center justify-center shadow-md border-2 border-white">
@@ -464,6 +476,11 @@ export default function PageCreateModal({
                           disabled={pagesLoading}
                         />
                       </div>
+                      {errors.image && (
+                        <p className="text-red-500 text-xs mt-1.5">
+                          {errors.image}
+                        </p>
+                      )}
                     </div>
 
                     {/* Name */}
@@ -494,7 +511,7 @@ export default function PageCreateModal({
                     {/* About */}
                     <div>
                       <label className="block text-sm font-medium text-gray-900 mb-1.5">
-                        About
+                        About <span className="text-gray-400 font-normal">(Optional)</span>
                       </label>
                       <input
                         type="text"

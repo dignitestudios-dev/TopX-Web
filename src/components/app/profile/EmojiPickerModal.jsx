@@ -213,7 +213,7 @@ export default function EmojiPickerModal({
               </h3>
 
               <p className="text-[12px] text-gray-500">
-                Select an emoji to set as your profile picture
+                Select an emoji to represent your interest
               </p>
             </div>
 

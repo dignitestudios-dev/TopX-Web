@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useLocation, useParams, useNavigate } from "react-router";
 import {
   Heart,
   MessageCircle,
@@ -48,6 +48,8 @@ import { timeAgo } from "../../lib/helpers";
 export default function KnowledgePageDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const scrolledPostIdRef = useRef(null);
   const dispatch = useDispatch();
   const [kpCommentsOpenId, setKpCommentsOpenId] = useState(null);
   const [kpSharePost, setKpSharePost] = useState(null);
@@ -86,6 +88,18 @@ export default function KnowledgePageDetail() {
       dispatch(getKnowledgePostDetail({ pageId: id, page: 1, limit: 10 }));
     }
   }, [dispatch, id]);
+
+  useEffect(() => {
+    const targetPostId = location.state?.postId;
+    if (!targetPostId || !knowledgePagePosts?.length) return;
+    if (scrolledPostIdRef.current === targetPostId) return;
+
+    const el = document.getElementById(`post-${targetPostId}`);
+    if (el) {
+      scrolledPostIdRef.current = targetPostId;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [location.state?.postId, knowledgePagePosts]);
 
   // Sync local subscription state from API detail
   useEffect(() => {
@@ -713,6 +727,7 @@ export default function KnowledgePageDetail() {
             filteredPosts.map((post, index) => (
               <div
                 key={post._id}
+                id={`post-${post._id}`}
                 className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100"
               >
                 {/* Header */}

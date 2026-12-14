@@ -345,6 +345,10 @@ export default function EditKnowledgePageModal({
       newErrors.keywords = "At least 1 keyword required";
     }
 
+    if (!imageFile && !previewImage) {
+      newErrors.image = "Please upload an image or choose an emoji.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -523,7 +527,7 @@ export default function EditKnowledgePageModal({
             className={`relative select-none ${isBusy ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
           >
             <div
-              className={`w-24 h-24 border-2 rounded-full flex items-center justify-center bg-orange-50 overflow-hidden ${errors.image
+              className={`w-28 h-28 border-2 rounded-full flex items-center justify-center bg-orange-50 overflow-hidden ${errors.image
                   ? "border-red-500"
                   : "border-orange-400 border-dashed"
                 }`}
@@ -541,7 +545,12 @@ export default function EditKnowledgePageModal({
                   />
                 )
               ) : (
-                <Upload className="text-orange-500" size={28} />
+                <div className="flex flex-col items-center justify-center text-center px-2 gap-1">
+                  <Upload className="text-orange-500" size={22} />
+                  <span className="text-[11px] font-medium text-orange-500 leading-tight">
+                    Upload an image
+                  </span>
+                </div>
               )}
             </div>
             <input

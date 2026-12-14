@@ -11,6 +11,19 @@ export default function CreatePostModal({ setIsOpen, isOpen }) {
   const [selectedType, setSelectedType] = useState(null);
   const [title, setTitle] = useState(null);
   const [newlyCreatedPageId, setNewlyCreatedPageId] = useState(null);
+  const [draftPost, setDraftPost] = useState(null);
+
+  const clearDraftPost = () => {
+    if (draftPost?.images?.length) {
+      draftPost.images.forEach((img) => {
+        if (img?.url && img.url.startsWith("blob:")) {
+          URL.revokeObjectURL(img.url);
+        }
+      });
+    }
+    setDraftPost(null);
+  };
+
   const options = [
     { label: "Create Post", icon: Plus },
     { label: "Create Story", icon: Plus },
@@ -42,13 +55,12 @@ export default function CreatePostModal({ setIsOpen, isOpen }) {
                   </button>
                 </div>
 
-              
-
                 <div className="space-y-4">
                   {options.map((option, index) => (
                     <button
                       key={index}
                       onClick={() => {
+                        clearDraftPost();
                         setNewlyCreatedPageId(null);
                         setSelectedOption(true);
                         setSelectedType(option.label);
@@ -75,15 +87,51 @@ export default function CreatePostModal({ setIsOpen, isOpen }) {
         </>
       )}
 
+      {/* Step 1: Compose Post / Story first */}
       {(selectedType === "Create Post" || selectedType === "Create Story") && (
+        <UploadPostStory
+          setIsOpen={(val) => {
+            setSelectedOption(val);
+            if (!val) {
+              clearDraftPost();
+              setSelectedType(null);
+            }
+          }}
+          isOpen={selectedOption}
+          title={title}
+          setSelectedType={setSelectedType}
+          initialDraft={draftPost}
+          onProceedToSelectPage={(draft) => {
+            setDraftPost(draft);
+            setSelectedType("Select Page");
+          }}
+        />
+      )}
+
+      {/* Step 2: Select Page and publish */}
+      {selectedType === "Select Page" && (
         <PostStoryModal
-          setIsOpen={setSelectedOption}
+          setIsOpen={(val) => {
+            setSelectedOption(val);
+            if (!val) {
+              clearDraftPost();
+              setSelectedType(null);
+            }
+          }}
           isOpen={selectedOption}
           title={title}
           setSelectedType={setSelectedType}
           initialSelectedPageId={newlyCreatedPageId}
+          draftPost={draftPost}
+          onBack={() => setSelectedType(title)}
+          onComplete={() => {
+            clearDraftPost();
+            setSelectedOption(false);
+            setSelectedType(null);
+          }}
         />
       )}
+
       {(selectedType?.type === "upload Post" ||
         selectedType?.type === "upload story") && (
         <UploadPostStory
@@ -93,11 +141,10 @@ export default function CreatePostModal({ setIsOpen, isOpen }) {
               setSelectedType(null);
             }
           }}
-          
           isOpen={selectedOption}
           title={title}
           setSelectedType={setSelectedType}
-          selectedPages={selectedType.pages} // 📌 IDs yahan aa rahi hain
+          selectedPages={selectedType.pages}
         />
       )}
 
@@ -119,7 +166,7 @@ export default function CreatePostModal({ setIsOpen, isOpen }) {
               setNewlyCreatedPageId(newPageId);
             }
             if (title === "Create Post" || title === "Create Story") {
-              setSelectedType(title);
+              setSelectedType(draftPost ? "Select Page" : title);
               setSelectedOption(true);
             } else {
               setSelectedType("Page done");

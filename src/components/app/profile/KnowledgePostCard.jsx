@@ -136,25 +136,25 @@ export default function KnowledgePostCard({ userKnowledgePost, onOpenPage }) {
               {/* OPTIONS */}
               <div className="space-y-4">
                 {/* Create Knowledge Post */}
-                {knowledgePages?.length > 0 && (
-                  <div
-                    className="flex items-center justify-between bg-[#f7f7f7] rounded-xl p-4 cursor-pointer hover:bg-[#efefef] transition"
-                    onClick={() => {
-                      setSelectoption(false);
-                      setOpenCreateKnowledgePostModal(true);
-                    }}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-                        <Plus className="text-orange-500" size={20} />
-                      </div>
-                      <p className="text-[15px] font-semibold text-black">
-                        Create Knowledge Post
-                      </p>
+                <div
+                  className="flex items-center justify-between bg-[#f7f7f7] rounded-xl p-4 cursor-pointer hover:bg-[#efefef] transition"
+                  onClick={() => {
+                    setSelectoption(false);
+                    setSelectedPageId(null);
+                    setSelectedSubTopics([]);
+                    setOpenPostModal(true);
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                      <Plus className="text-orange-500" size={20} />
                     </div>
-                    <ChevronRight className="text-orange-500" />
+                    <p className="text-[15px] font-semibold text-black">
+                      Create Knowledge Post
+                    </p>
                   </div>
-                )}
+                  <ChevronRight className="text-orange-500" />
+                </div>
                 {/* Create Page */}
                 <div
                   className="flex items-center justify-between bg-[#f7f7f7] rounded-xl p-4 cursor-pointer hover:bg-[#efefef] transition"
@@ -201,29 +201,16 @@ export default function KnowledgePostCard({ userKnowledgePost, onOpenPage }) {
           </div>
         )}
 
-        {/* CREATE KNOWLEDGE POST MODAL */}
+        {/* CREATE KNOWLEDGE POST MODAL (compose first, then select page) */}
         {openPostModal && (
-          <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-            <div className="bg-white w-full max-w-[30em] rounded-2xl shadow-xl p-6 relative">
-              <button
-                className="absolute top-4 right-4 text-orange-500"
-                onClick={() => {
-                  setOpenPostModal(false);
-                  setOpenCreateKnowledgePostModal(false);
-                }}
-              >
-                <X size={24} />
-              </button>
-              <CreateKnowledgePostModal
-                onClose={() => {
-                  setOpenPostModal(false);
-                  setOpenCreateKnowledgePostModal(false);
-                }}
-                selectedPageId={selectedPageId}
-                selectedSubTopics={selectedSubTopics}
-              />
-            </div>
-          </div>
+          <CreateKnowledgePostModal
+            onClose={() => {
+              setOpenPostModal(false);
+              setOpenCreateKnowledgePostModal(false);
+            }}
+            selectedPageId={selectedPageId}
+            selectedSubTopics={selectedSubTopics}
+          />
         )}
       </div>
     </div>

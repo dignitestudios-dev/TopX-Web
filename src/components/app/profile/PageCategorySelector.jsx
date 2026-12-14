@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { Search, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchMyKnowledgePages } from "../../../redux/slices/knowledgepost.slice";
+import { fetchMyKnowledgePages, resetKnowledge } from "../../../redux/slices/knowledgepost.slice";
 import { ErrorToast, SuccessToast } from "../../global/Toaster";
+import CreateKnowledgePageModal from "../../global/CreateKnowledgePageModal";
 
-export default function PageCategorySelector({ onNext, onClose, heading }) {
+export default function PageCategorySelector({
+  onNext,
+  onClose,
+  heading,
+  submitLabel = "Next",
+  isSubmitting = false,
+}) {
   const dispatch = useDispatch();
   const { knowledgePages } = useSelector((state) => state.knowledgepost);
 
@@ -13,6 +20,7 @@ export default function PageCategorySelector({ onNext, onClose, heading }) {
   const [searchText, setSearchText] = useState("");
   const [newSubTopicInput, setNewSubTopicInput] = useState("");
   const [customSubTopics, setCustomSubTopics] = useState({});
+  const [showCreatePageModal, setShowCreatePageModal] = useState(false);
 
   useEffect(() => {
     dispatch(fetchMyKnowledgePages({ page: 1, limit: 100 }));
@@ -100,9 +108,20 @@ export default function PageCategorySelector({ onNext, onClose, heading }) {
       {/* Page List */}
       <div className="space-y-4 max-h-[380px] overflow-y-auto pr-1">
         {filteredPages?.length === 0 ? (
-          <p className="text-center text-gray-500 py-6">
-            No pages available now
-          </p>
+          <div className="text-center text-gray-500 py-6 space-y-3">
+            <p>No pages available now</p>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(resetKnowledge());
+                setShowCreatePageModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-xl text-sm transition cursor-pointer"
+            >
+              <Plus size={16} />
+              <span>Create Knowledge Page</span>
+            </button>
+          </div>
         ) : (
           filteredPages.map((page) => {
             const isSelected = selectedPageId === page._id;
@@ -242,15 +261,34 @@ export default function PageCategorySelector({ onNext, onClose, heading }) {
         )}
       </div>
 
-      {/* NEXT BUTTON (Enabled as long as a page is selected) */}
+      {/* SUBMIT / NEXT BUTTON (Enabled as long as a page is selected) */}
       <button
         type="button"
-        className="w-full bg-orange-500 text-white py-3 rounded-xl text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-orange-600 transition"
-        disabled={filteredPages.length === 0 || !selectedPageId}
+        className="w-full bg-orange-500 text-white py-3 rounded-xl text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:bg-orange-600 transition flex items-center justify-center gap-2"
+        disabled={filteredPages.length === 0 || !selectedPageId || isSubmitting}
         onClick={handleNext}
       >
-        Next
+        {isSubmitting ? (
+          <>
+            <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <span>Posting...</span>
+          </>
+        ) : (
+          submitLabel
+        )}
       </button>
+
+      {showCreatePageModal && (
+        <CreateKnowledgePageModal
+          onClose={() => setShowCreatePageModal(false)}
+          onCreated={(createdPage) => {
+            const newId = createdPage?._id || createdPage?.id;
+            if (newId) {
+              setSelectedPageId(newId);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

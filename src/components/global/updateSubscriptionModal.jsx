@@ -68,6 +68,11 @@ const UpdateSubscriptionModal = ({ isOpen, onClose, collection }) => {
       return;
     }
 
+    if (!imageFile && !imagePreview) {
+      ErrorToast("Please upload an image or choose an emoji.");
+      return;
+    }
+
     const existingCollections = Array.isArray(mySubscriptions)
       ? mySubscriptions
       : [];
@@ -154,7 +159,7 @@ const UpdateSubscriptionModal = ({ isOpen, onClose, collection }) => {
               onClick={() => setIsOptionsModalOpen(true)}
               className="relative flex items-center justify-center cursor-pointer select-none"
             >
-              <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-orange-400 bg-gray-100 flex items-center justify-center">
+              <div className="relative w-28 h-28 rounded-full overflow-hidden border-2 border-orange-400 bg-gray-100 flex items-center justify-center">
                 {imagePreview ? (
                   isEmoji(imagePreview) ? (
                     <span className="text-4xl select-none flex items-center justify-center">
@@ -168,7 +173,9 @@ const UpdateSubscriptionModal = ({ isOpen, onClose, collection }) => {
                     />
                   )
                 ) : (
-                  <span className="text-gray-400 text-sm">Upload</span>
+                  <span className="text-gray-500 text-[11px] font-medium text-center px-2 leading-tight">
+                    Upload an image
+                  </span>
                 )}
                 <FaPlusCircle className="absolute right-1 bottom-1 text-orange-500 bg-white rounded-full text-lg z-30" />
               </div>

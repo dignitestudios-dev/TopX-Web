@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, ArrowLeft, Upload } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router";
 import {
   createKnowledgePost,
   fetchKnowledgeFeed,
@@ -8,10 +9,19 @@ import {
 } from "../../redux/slices/knowledgepost.slice";
 import { ErrorToast, SuccessToast } from "./Toaster";
 import { compressImageFile } from "../../lib/helpers";
+import PageCategorySelector from "../app/profile/PageCategorySelector";
 
-const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }) => {
+const CreateKnowledgePostModal = ({
+  onClose,
+  onPostCreated,
+  selectedPageId,
+  selectedSubTopics,
+}) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [text, setText] = useState("");
   const [showPreview, setShowPreview] = useState(false);
+  const [showPageSelector, setShowPageSelector] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Font styling states
@@ -103,11 +113,23 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
     reader.readAsDataURL(processedFile);
   };
 
-  const handlePost = async () => {
+  const handlePost = async (overridePageId, overrideSubTopics) => {
     if (isBusy) return;
+
+    const targetPageId =
+      typeof overridePageId === "string" && overridePageId
+        ? overridePageId
+        : selectedPageId;
+    const targetSubTopics =
+      overrideSubTopics !== undefined ? overrideSubTopics : selectedSubTopics;
 
     if (!text?.trim() || (!selectedBg && !imageFile)) {
       ErrorToast("Please fill all required fields");
+      return;
+    }
+
+    if (!targetPageId) {
+      setShowPageSelector(true);
       return;
     }
 
@@ -121,7 +143,7 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
     try {
       const formData = new FormData();
       formData.append("text", text.trim());
-      formData.append("pageId", selectedPageId || "");
+      formData.append("pageId", targetPageId || "");
       formData.append("backgroundType", backgroundType);
       formData.append("fontFamily", fontFamily);
       formData.append("fontSize", fontSize);
@@ -138,22 +160,35 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
       }
 
       // Subcategory is optional
-      const subTopicStr = Array.isArray(selectedSubTopics)
-        ? selectedSubTopics.join(", ")
-        : typeof selectedSubTopics === "string"
-          ? selectedSubTopics
+      const subTopicStr = Array.isArray(targetSubTopics)
+        ? targetSubTopics.join(", ")
+        : typeof targetSubTopics === "string"
+          ? targetSubTopics
           : "";
       formData.append("subTopic", subTopicStr);
 
-      await dispatch(createKnowledgePost(formData)).unwrap();
+      const createdPost = await dispatch(createKnowledgePost(formData)).unwrap();
+      const createdPostId = createdPost?._id || createdPost?.id || null;
       SuccessToast("Post created successfully");
       dispatch(fetchKnowledgeFeed({ page: 1, limit: 10 }));
-      if (selectedPageId) {
-        dispatch(getKnowledgePostDetail({ pageId: selectedPageId, page: 1, limit: 10 }));
+      if (targetPageId) {
+        dispatch(getKnowledgePostDetail({ pageId: targetPageId, page: 1, limit: 10 }));
       }
+      setShowPageSelector(false);
       setShowPreview(false);
       resetForm();
       onClose();
+
+      if (typeof onPostCreated === "function") {
+        onPostCreated({ pageId: targetPageId, postId: createdPostId });
+      } else if (
+        targetPageId &&
+        location.pathname !== `/knowledge-page-detail/${targetPageId}`
+      ) {
+        navigate(`/knowledge-page-detail/${targetPageId}`, {
+          state: { postId: createdPostId },
+        });
+      }
     } catch (error) {
       console.error("Error creating post:", error);
       ErrorToast(
@@ -185,7 +220,7 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
   return (
     <>
       {/* Create Post Modal */}
-      {!showPreview && (
+      {!showPreview && !showPageSelector && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
             {/* Header */}
@@ -290,7 +325,7 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
       )}
 
       {/* Preview Modal */}
-      {showPreview && (
+      {showPreview && !showPageSelector && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white w-full h-[650px] max-w-2xl rounded-3xl shadow-2xl overflow-auto">
             {/* Header */}
@@ -442,10 +477,16 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
                 </div>
               </div>
 
-              {/* Post Button */}
+              {/* Post / Next Button */}
               <button
                 type="button"
-                onClick={handlePost}
+                onClick={() => {
+                  if (selectedPageId) {
+                    handlePost();
+                  } else {
+                    setShowPageSelector(true);
+                  }
+                }}
                 disabled={isBusy}
                 className={`w-full font-bold py-3 rounded-2xl transition-all duration-300 text-white ${isBusy
                   ? "bg-gray-400 cursor-not-allowed pointer-events-none opacity-60"
@@ -457,11 +498,46 @@ const CreateKnowledgePostModal = ({ onClose, selectedPageId, selectedSubTopics }
                     <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                     Posting...
                   </span>
-                ) : (
+                ) : selectedPageId ? (
                   "Post Now"
+                ) : (
+                  "Next"
                 )}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Step 3: Select Knowledge Page after post is composed */}
+      {showPageSelector && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white w-full max-w-[30em] rounded-2xl shadow-2xl p-6 relative">
+            <div className="flex items-center justify-between mb-2">
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => setShowPageSelector(false)}
+                className="text-gray-500 hover:text-gray-800 p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <ArrowLeft size={22} />
+              </button>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={onClose}
+                className="text-orange-500 hover:text-orange-700 p-1.5 rounded-lg hover:bg-orange-50 transition-colors cursor-pointer"
+              >
+                <X size={22} />
+              </button>
+            </div>
+            <PageCategorySelector
+              heading="Select Knowledge Page"
+              submitLabel="Post Now"
+              isSubmitting={isBusy}
+              onClose={onClose}
+              onNext={({ pageId, subTopics }) => handlePost(pageId, subTopics)}
+            />
           </div>
         </div>
       )}

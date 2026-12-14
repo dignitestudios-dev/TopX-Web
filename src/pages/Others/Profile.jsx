@@ -8,6 +8,7 @@ import KnowledgePostCard from "../../components/app/profile/KnowledgePostCard";
 import TopicPageCard from "../../components/app/profile/TopicPageCard";
 import EditedProfile from "../../components/app/profile/EditedProfile";
 import CreatePostModal from "../../components/app/profile/CreatePostModal";
+import PageCreateModal from "../../components/app/profile/PageCreateModal";
 import ProfilePost from "../../components/app/profile/ProfilePost";
 import KnowledgePostPageDetail from "../../components/app/profile/KnowledgePostPageDetail";
 import { useDispatch, useSelector } from "react-redux";
@@ -19,6 +20,7 @@ export default function Profile() {
   const [activeTab, setActiveTab] = useState("topics");
   const [isEditProfile, setIsEditProfile] = useState(false);
   const [isCreatePostModalOpen, setIsCreatePostModalOpen] = useState(false);
+  const [isDirectPageCreateOpen, setIsDirectPageCreateOpen] = useState(false);
   const [isProfilePostOpen, setIsProfilePostOpen] = useState(false);
   const [isKnowledgePageOpen, setIsKnowledgePageOpen] = useState(false);
   const [selectedKnowledgePageId, setSelectedKnowledgePageId] = useState(null);
@@ -27,6 +29,8 @@ export default function Profile() {
   useEffect(() => {
     if (location.state && location.state.id) {
       setSelectedPageId(location.state.id);
+      setIsKnowledgePageOpen(false);
+      setIsEditProfile(false);
       setIsProfilePostOpen(true);
     }
   }, [location.state]);
@@ -120,10 +124,10 @@ export default function Profile() {
                     <div className="flex flex-col gap-3">
                       <div
                         onClick={() => setIsCreatePostModalOpen(true)}
-                        className="w-full h-[40px] flex justify-between items-center bg-white rounded-[12px] border border-[#B9B9B9] px-1"
+                        className="w-full h-[40px] flex justify-between items-center bg-white rounded-[12px] border border-[#B9B9B9] px-1 cursor-pointer"
                       >
                         <p className="text-[14px] font-[500] text-[#18181899] pl-2">
-                          Create  
+                          Create
                         </p>
                         <button className="bg-gradient-to-l from-[#DE4B12] to-[#E56F41] text-white w-[34px] h-[34px] rounded-[10px] flex items-center justify-center">
                           <FiPlus size={24} className="text-white" />
@@ -158,6 +162,14 @@ export default function Profile() {
                             <img src={nofound} height={300} width={300} alt="" />
                             </div>
                             <p className="font-bold pt-4 text-black">No Pages Found</p>
+                            <button
+                              type="button"
+                              onClick={() => setIsDirectPageCreateOpen(true)}
+                              className="mt-3 inline-flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                            >
+                              <FiPlus size={18} />
+                              <span>Create a Page</span>
+                            </button>
                           </div>
                         )}
                       </div>
@@ -190,6 +202,10 @@ export default function Profile() {
       <CreatePostModal
         isOpen={isCreatePostModalOpen}
         setIsOpen={setIsCreatePostModalOpen}
+      />
+      <PageCreateModal
+        isOpen={isDirectPageCreateOpen}
+        setIsOpen={setIsDirectPageCreateOpen}
       />
     </div>
   );

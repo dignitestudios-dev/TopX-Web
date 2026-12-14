@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { X, Search } from "lucide-react";
+import { X, Search, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchMyPages } from "../../redux/slices/pages.slice";
 import { repostPostToPages } from "../../redux/slices/pages.slice";
 import { SuccessToast, ErrorToast } from "./Toaster";
+import PageCreateModal from "../app/profile/PageCreateModal";
 
 const ShareToPagesModal = ({ postId, onClose }) => {
   const [selectedPages, setSelectedPages] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPageCreateModal, setShowPageCreateModal] = useState(false);
 
   const dispatch = useDispatch();
   const { myPages, pagesLoading } = useSelector((state) => state.pages);
@@ -154,6 +156,16 @@ const ShareToPagesModal = ({ postId, onClose }) => {
               <p className="text-gray-500 text-sm">
                 {searchTerm ? "No pages found" : "No pages available"}
               </p>
+              {(!myPages || myPages.length === 0) && (
+                <button
+                  type="button"
+                  onClick={() => setShowPageCreateModal(true)}
+                  className="mt-3 inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-xl text-xs transition cursor-pointer"
+                >
+                  <Plus size={15} />
+                  <span>Create a Page</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -169,6 +181,11 @@ const ShareToPagesModal = ({ postId, onClose }) => {
           </button>
         </div>
       </div>
+
+      <PageCreateModal
+        isOpen={showPageCreateModal}
+        setIsOpen={setShowPageCreateModal}
+      />
     </div>
   );
 };

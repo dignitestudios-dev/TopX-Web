@@ -124,9 +124,11 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
 
   useEffect(() => {
     if (postRequest) {
-      setActiveTab("postrequest")
+      setActiveTab("postrequest");
+    } else {
+      setActiveTab("post");
     }
-  }, [postRequest])
+  }, [postRequest, pageId]);
 
   const [expertDocPreview, setExpertDocPreview] = useState(null);
   const [identityFrontPreview, setIdentityFrontPreview] = useState(null);
@@ -697,6 +699,11 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
   const handleUpdatePage = async () => {
     if (!pageName.trim()) {
       ErrorToast("Page name is required");
+      return;
+    }
+
+    if (!editImageFile && !editImagePreview) {
+      ErrorToast("Please upload an image or choose an emoji.");
       return;
     }
 
@@ -2032,13 +2039,13 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
               {/* Page Image Upload with Device & Emoji options */}
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
-                  Page Image
+                  Page Image <span className="text-red-500">*</span>
                 </label>
                 <div
                   onClick={() => setIsOptionsModalOpen(true)}
                   className="relative inline-block cursor-pointer group select-none"
                 >
-                  <div className="w-24 h-24 rounded-full border-2 border-dashed border-orange-400 flex items-center justify-center relative bg-orange-50/20 group-hover:bg-orange-50/50 transition-colors overflow-hidden">
+                  <div className="w-28 h-28 rounded-full border-2 border-dashed border-orange-400 flex items-center justify-center relative bg-orange-50/20 group-hover:bg-orange-50/50 transition-colors overflow-hidden">
                     {editImagePreview ? (
                       isEmoji(editImagePreview) ? (
                         <span className="text-4xl select-none flex items-center justify-center">
@@ -2052,7 +2059,12 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
                         />
                       )
                     ) : (
-                      <ImageIcon className="w-9 h-9 text-orange-400" />
+                      <div className="flex flex-col items-center justify-center text-center px-2 gap-1">
+                        <ImageIcon className="w-6 h-6 text-orange-400" />
+                        <span className="text-[11px] font-medium text-orange-500 leading-tight">
+                          Upload an image
+                        </span>
+                      </div>
                     )}
                   </div>
                   <div className="absolute bottom-0 right-0 z-10 w-7 h-7 bg-gray-900 text-white rounded-full flex items-center justify-center shadow-md border-2 border-white">
@@ -2546,6 +2558,7 @@ export default function ProfilePost({ setIsProfilePostOpen, pageId, postRequest 
         setSelectedType={() => { }}
         title="Create Post"
         selectedPages={[pageId]}
+        onPostCreated={() => setActiveTab("post")}
       />
 
       {/* Action Modal - Create Post / Go Live */}

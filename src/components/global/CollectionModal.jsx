@@ -190,8 +190,8 @@ export default function CollectionModal({
                         <IoClose className="text-2xl" />
                     </button>
 
-                    <h2 className="text-center text-xl font-bold mb-4">
-                        {creating ? "Create New Interest Page" : "Organize Your Interest!"}
+                    <h2 className="text-center text-xl font-bold mb-4 px-6">
+                        {creating ? "Create an Interest you want to hold your interests in." : "Organize Your Interest!"}
                     </h2>
                     {!creating && page?.name && (
                         <p className="text-slate-500 text-sm text-center mb-2">
@@ -207,7 +207,9 @@ export default function CollectionModal({
                             <div className="flex flex-col items-center gap-2">
                                 <div
                                     onClick={() => setIsOptionsModalOpen(true)}
-                                    className="w-28 h-28 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-orange-400 transition-all select-none"
+                                    className={`w-28 h-28 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-orange-400 transition-all select-none ${
+                                        errors.image ? "ring-2 ring-red-500" : ""
+                                    }`}
                                 >
                                     {imagePreview ? (
                                         isEmoji(imagePreview) ? (
@@ -218,7 +220,12 @@ export default function CollectionModal({
                                             <img src={imagePreview} className="w-full h-full object-cover" />
                                         )
                                     ) : (
-                                        <FaPlus className="text-orange-500 text-3xl" />
+                                        <div className="flex flex-col items-center justify-center text-center px-2 gap-1.5">
+                                            <FaPlus className="text-orange-500 text-xl" />
+                                            <span className="text-[11px] font-medium text-gray-600 leading-tight">
+                                                Upload an image
+                                            </span>
+                                        </div>
                                     )}
                                     <input ref={fileInputRef} type="file" className="hidden" onChange={handleImageUpload} />
                                 </div>

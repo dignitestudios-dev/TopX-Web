@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { X, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Search, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchMyPages } from "../../redux/slices/pages.slice";
 import { createStory } from "../../redux/slices/posts.slice";
 import { SuccessToast, ErrorToast } from "./Toaster";
 import { getLinkPreview } from "../../lib/helpers";
 import LinkPreviewCard from "./LinkPreviewCard";
+import PageCreateModal from "../app/profile/PageCreateModal";
 
 const PostStoryModal = ({ onClose, post }) => {
   const [selectedPage, setSelectedPage] = useState(null); // Single page selection
@@ -13,6 +14,7 @@ const PostStoryModal = ({ onClose, post }) => {
   const [isPosting, setIsPosting] = useState(false);
   const [step, setStep] = useState(1); // 1 = select page, 2 = preview + share
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+  const [showPageCreateModal, setShowPageCreateModal] = useState(false);
 
   const dispatch = useDispatch();
   const { myPages } = useSelector((state) => state?.pages);
@@ -308,7 +310,17 @@ const PostStoryModal = ({ onClose, post }) => {
               </p>
               {filteredPages.length === 0 ? (
                 <div className="text-center py-10 text-gray-500 text-sm">
-                  No pages found
+                  <p>No pages found</p>
+                  {(!myPages || myPages.length === 0) && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPageCreateModal(true)}
+                      className="mt-3 inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-xl text-xs transition cursor-pointer"
+                    >
+                      <Plus size={15} />
+                      <span>Create a Page</span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 filteredPages.map((page) => (
@@ -524,6 +536,11 @@ const PostStoryModal = ({ onClose, post }) => {
           </div>
         )}
       </div>
+
+      <PageCreateModal
+        isOpen={showPageCreateModal}
+        setIsOpen={setShowPageCreateModal}
+      />
     </div>
   );
 };

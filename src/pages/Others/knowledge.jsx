@@ -243,11 +243,9 @@ export default function Knowledge() {
               <button
                 type="button"
                 onClick={() => {
-                  if (knowledgePages?.length > 0) {
-                    setShowKpCategorySelector(true);
-                  } else {
-                    setShowKnowledgePageCreateModal(true);
-                  }
+                  setSelectedKpPageId(null);
+                  setSelectedKpSubTopics([]);
+                  setShowKpCreatePostModal(true);
                 }}
                 className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 hover:text-orange-600 font-medium transition cursor-pointer"
               >
@@ -595,11 +593,9 @@ export default function Knowledge() {
                 className="flex items-center justify-between bg-[#f8f8f8] hover:bg-orange-50 border border-gray-100 hover:border-orange-200 rounded-xl p-4 cursor-pointer transition group"
                 onClick={() => {
                   setShowKpSelectTypeModal(false);
-                  if (knowledgePages?.length > 0) {
-                    setShowKpCategorySelector(true);
-                  } else {
-                    setShowKnowledgePageCreateModal(true);
-                  }
+                  setSelectedKpPageId(null);
+                  setSelectedKpSubTopics([]);
+                  setShowKpCreatePostModal(true);
                 }}
               >
                 <div className="flex items-center gap-3">

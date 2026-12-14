@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Search, Heart, MessageCircle, Share2, MoreHorizontal } from "lucide-react";
+import { Search, Heart, MessageCircle, Share2, MoreHorizontal, Plus } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { fetchMyPages } from "../../redux/slices/pages.slice";
@@ -12,6 +12,7 @@ import SuggestionsPagesGlobal from "../../components/global/SuggestionsPagesGlob
 import { nofound } from "../../assets/export";
 import { checkMediaPermissions } from "../../lib/helpers";
 import LivePermissionModal from "../../components/global/LivePermissionModal";
+import PageCreateModal from "../../components/app/profile/PageCreateModal";
 
 export default function Golive() {
   const [liked, setLiked] = useState({});
@@ -22,6 +23,7 @@ export default function Golive() {
   const [permissionErrorMessage, setPermissionErrorMessage] = useState("");
   const [isCheckingPermission, setIsCheckingPermission] = useState(false);
   const [pendingPageId, setPendingPageId] = useState(null);
+  const [showPageCreateModal, setShowPageCreateModal] = useState(false);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -185,6 +187,16 @@ export default function Golive() {
                   <img src={nofound} height={300} width={300} alt="" />
                 </div>
                 <p className="font-bold pt-4 text-black">No Pages Found</p>
+                {(!myPages || myPages.length === 0) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPageCreateModal(true)}
+                    className="mt-3 inline-flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                  >
+                    <Plus size={18} />
+                    <span>Create a Page</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -209,6 +221,11 @@ export default function Golive() {
         onRetry={handleRetryPermission}
         errorMessage={permissionErrorMessage}
         isChecking={isCheckingPermission}
+      />
+
+      <PageCreateModal
+        isOpen={showPageCreateModal}
+        setIsOpen={setShowPageCreateModal}
       />
     </div>
   );

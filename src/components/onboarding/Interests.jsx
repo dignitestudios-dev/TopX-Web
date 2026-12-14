@@ -113,8 +113,11 @@ export default function Interests({ handleNext, handlePrevious }) {
           <p className="text-[14px] text-[#565656]">
             Select some topics and we'll fill your home feed with a few things you may like to get you started.
           </p>
+          <p className="text-[13px] font-medium text-orange-600 mt-1">
+            Please select at least 5 interests to continue.
+          </p>
           {activeCategories.length > 0 && (
-            <span className="text-xs font-semibold text-orange-600 mt-1">
+            <span className="text-xs font-semibold text-gray-600 mt-1">
               Selected: {activeCategories.length} (Min 5 required)
             </span>
           )}

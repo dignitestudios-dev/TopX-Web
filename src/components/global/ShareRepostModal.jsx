@@ -6,10 +6,12 @@ import {
   repostPostToPages,
 } from "../../redux/slices/pages.slice";
 import { ErrorToast, SuccessToast } from "./Toaster";
+import PageCreateModal from "../app/profile/PageCreateModal";
 
 const ShareRepostModal = ({ onClose, postId }) => {
   const [selectedPages, setSelectedPages] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [showPageCreateModal, setShowPageCreateModal] = useState(false);
 
   const { myPages } = useSelector((state) => state?.pages);
   const togglePage = (pageId) => {
@@ -84,9 +86,19 @@ const ShareRepostModal = ({ onClose, postId }) => {
         {/* Pages List */}
         <div className="flex-1 overflow-y-auto px-4 pb-3 space-y-2">
           {filteredPages.length === 0 ? (
-            <p className="text-center text-gray-500 text-sm py-6">
-              No pages found
-            </p>
+            <div className="text-center py-6">
+              <p className="text-gray-500 text-sm">No pages found</p>
+              {(!myPages || myPages.length === 0) && (
+                <button
+                  type="button"
+                  onClick={() => setShowPageCreateModal(true)}
+                  className="mt-3 inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-xl text-xs transition cursor-pointer"
+                >
+                  <Plus size={15} />
+                  <span>Create a Page</span>
+                </button>
+              )}
+            </div>
           ) : (
             filteredPages.map((page) => (
               <div
@@ -157,6 +169,11 @@ const ShareRepostModal = ({ onClose, postId }) => {
           </button>
         </div>
       </div>
+
+      <PageCreateModal
+        isOpen={showPageCreateModal}
+        setIsOpen={setShowPageCreateModal}
+      />
     </div>
   );
 };

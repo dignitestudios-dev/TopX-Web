@@ -39,7 +39,7 @@ import {
 import { TiPin } from "react-icons/ti";
 import { nofound, PostUnderReview } from "../../../assets/export";
 import DeletePostModal from "../../global/DeletePostModal";
-import { NavLink, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { getLinkPreview } from "../../../lib/helpers";
 import LinkPreviewCard from "../../global/LinkPreviewCard";
 
@@ -52,6 +52,8 @@ const PagePosts = ({
 }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const scrolledPostIdRef = useRef(null);
   const {
     pagepost,
     pagepostLoading,
@@ -143,6 +145,18 @@ const PagePosts = ({
     if (diffDays < 7) return `${diffDays}d ago`;
     return date.toLocaleDateString();
   };
+
+  useEffect(() => {
+    const targetPostId = location.state?.postId;
+    if (!targetPostId || !pagepost?.length) return;
+    if (scrolledPostIdRef.current === targetPostId) return;
+
+    const el = document.getElementById(`post-${targetPostId}`);
+    if (el) {
+      scrolledPostIdRef.current = targetPostId;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [location.state?.postId, pagepost]);
 
   // Initialize likes from posts data
   useEffect(() => {
@@ -563,6 +577,7 @@ const PagePosts = ({
             return (
               <div
                 key={post._id}
+                id={`post-${post._id}`}
                 className="bg-white relative pb-6 rounded-lg shadow-sm "
               >
                 {/* Header */}

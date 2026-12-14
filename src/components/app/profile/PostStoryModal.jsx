@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
-import { X, Search, Plus, ChevronRight, FileText } from "lucide-react";
+import { X, Search, Plus, ChevronRight, FileText, ArrowLeft } from "lucide-react";
 import Input from "../../common/Input";
 import Button from "../../common/Button";
 import Avatar from "../../common/Avatar";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router";
 import { fetchMyPages } from "../../../redux/slices/pages.slice";
-import { ErrorToast } from "../../global/Toaster";
+import {
+  createPost,
+  createStory,
+  getPostsByPageId,
+} from "../../../redux/slices/posts.slice";
+import { ErrorToast, SuccessToast } from "../../global/Toaster";
 
 export default function PostStoryModal({
   setIsOpen,
@@ -13,12 +19,17 @@ export default function PostStoryModal({
   title,
   setSelectedType,
   initialSelectedPageId,
+  draftPost,
+  onBack,
+  onComplete,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [selectedPages, setSelectedPages] = useState([]);
 
   const { myPages, pagesLoading } = useSelector((state) => state.pages);
+  const { postsLoading } = useSelector((state) => state.posts);
 
   useEffect(() => {
     if (isOpen) {
@@ -65,7 +76,7 @@ export default function PostStoryModal({
     (page?.name || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (selectedPages.length > 2) {
       ErrorToast("You can select only 2 pages");
       return;
@@ -73,6 +84,89 @@ export default function PostStoryModal({
 
     if (selectedPages.length === 0) {
       ErrorToast("Please select at least 1 page");
+      return;
+    }
+
+    if (draftPost) {
+      const rawPage = selectedPages[0];
+      const pageId =
+        typeof rawPage === "object" ? rawPage?._id || rawPage?.id : rawPage;
+
+      const fd = new FormData();
+      selectedPages.forEach((page) => {
+        const pid = typeof page === "object" ? page?._id || page?.id : page;
+        if (pid) {
+          fd.append("pages[]", pid);
+        }
+      });
+      fd.append("bodyText", draftPost.bodyText || "");
+
+      (draftPost.images || []).forEach((img) => {
+        if (img?.fileObject) {
+          fd.append("media", img.fileObject);
+        }
+      });
+
+      try {
+        const isStory = title === "Create Story";
+        let createdResult = null;
+        if (isStory) {
+          createdResult = await dispatch(createStory(fd)).unwrap();
+        } else {
+          createdResult = await dispatch(createPost(fd)).unwrap();
+        }
+
+        SuccessToast((title || "Post") + " Successfully!");
+
+        const createdPost = Array.isArray(createdResult)
+          ? createdResult[0]
+          : createdResult;
+        const createdPostId = createdPost?._id || createdPost?.id || null;
+
+        if (pageId) {
+          try {
+            await dispatch(
+              getPostsByPageId({ pageId, page: 1, limit: 100 })
+            ).unwrap();
+          } catch (err) {
+            console.error("Failed to refresh posts after create:", err);
+          }
+        }
+
+        if (typeof onComplete === "function") {
+          onComplete();
+        } else {
+          handleClose();
+        }
+
+        if (!isStory && pageId) {
+          navigate("/profile", {
+            state: {
+              id: pageId,
+              postId: createdPostId,
+              timestamp: Date.now(),
+            },
+          });
+        }
+      } catch (err) {
+        console.error("Post creation error:", err);
+        const isPayloadTooLarge =
+          err?.response?.status === 413 ||
+          err?.status === 413 ||
+          (typeof err === "string" &&
+            err.toLowerCase().includes("payload too large")) ||
+          (typeof err === "string" &&
+            err.toLowerCase().includes("size exceeds"));
+
+        const errorMessage = isPayloadTooLarge
+          ? "Total media size exceeds the 30MB server limit. Please reduce the number or size of files."
+          : (typeof err === "string" && err) ||
+            err?.response?.data?.message ||
+            err?.data?.message ||
+            err?.message ||
+            "Failed to create post";
+        ErrorToast(errorMessage);
+      }
       return;
     }
 
@@ -95,14 +189,26 @@ export default function PostStoryModal({
             <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden p-6 animate-in fade-in zoom-in duration-200">
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    {title || "Select Page"}
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Select a page to publish your{" "}
-                    {title?.toLowerCase()?.includes("story") ? "story" : "post"}
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  {typeof onBack === "function" && (
+                    <button
+                      type="button"
+                      onClick={onBack}
+                      disabled={postsLoading}
+                      className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 hover:text-gray-800 transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                  )}
+                  <div>
+                    <h2 className="text-xl font-bold text-gray-900">
+                      Select Page
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Select a page to publish your{" "}
+                      {title?.toLowerCase()?.includes("story") ? "story" : "post"}
+                    </p>
+                  </div>
                 </div>
                 <button
                   onClick={handleClose}
@@ -259,12 +365,21 @@ export default function PostStoryModal({
                 {userPages.length > 0 && (
                   <Button
                     onClick={handleNext}
-                    className="w-full flex justify-center"
+                    className="w-full flex justify-center items-center gap-2 disabled:opacity-50"
                     variant="orange"
                     size="lg"
-                    disabled={selectedPages.length === 0}
+                    disabled={selectedPages.length === 0 || postsLoading}
                   >
-                    Next
+                    {postsLoading ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Posting...</span>
+                      </>
+                    ) : draftPost ? (
+                      "Post Now"
+                    ) : (
+                      "Next"
+                    )}
                   </Button>
                 )}
               </div>

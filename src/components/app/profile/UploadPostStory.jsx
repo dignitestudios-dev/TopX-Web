@@ -1,13 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import Button from "../../common/Button";
 import Input from "../../common/Input";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router";
 import {
   createPost,
   createStory,
   getPostsByPageId,
 } from "../../../redux/slices/posts.slice";
+import { fetchPagePosts } from "../../../redux/slices/trending.slice";
 import { ErrorToast, SuccessToast } from "../../global/Toaster";
 import { getLinkPreview, compressImageFile } from "../../../lib/helpers";
 import LinkPreviewCard from "../../global/LinkPreviewCard";
@@ -18,12 +20,24 @@ export default function UploadPostStory({
   setSelectedType,
   title,
   selectedPages,
+  onPostCreated,
+  initialDraft,
+  onProceedToSelectPage,
 }) {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { postsLoading } = useSelector((state) => state.posts);
-  const [bodyText, setBodyText] = useState("");
-  const [images, setImages] = useState([]);
+  const [bodyText, setBodyText] = useState(initialDraft?.bodyText || "");
+  const [images, setImages] = useState(initialDraft?.images || []);
   const [isCompressing, setIsCompressing] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && initialDraft) {
+      setBodyText(initialDraft.bodyText || "");
+      setImages(initialDraft.images || []);
+    }
+  }, [isOpen, initialDraft]);
   const MAX_IMAGES = 9;
   const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB per image
   const MAX_VIDEO_SIZE = 30 * 1024 * 1024; // 30MB per video
@@ -188,11 +202,6 @@ export default function UploadPostStory({
       return;
     }
 
-    if (!selectedPages || selectedPages.length === 0) {
-      ErrorToast("No page selected!");
-      return;
-    }
-
     if (images.length > MAX_IMAGES) {
       ErrorToast(`Maximum ${MAX_IMAGES} media allowed!`);
       return;
@@ -207,6 +216,16 @@ export default function UploadPostStory({
       ErrorToast(
         `Total media size (${totalMB}MB) exceeds the 30MB limit! Please remove some files to proceed.`
       );
+      return;
+    }
+
+    if (typeof onProceedToSelectPage === "function") {
+      onProceedToSelectPage({ bodyText, images });
+      return;
+    }
+
+    if (!selectedPages || selectedPages.length === 0) {
+      ErrorToast("No page selected!");
       return;
     }
 
@@ -230,13 +249,21 @@ export default function UploadPostStory({
     });
 
     try {
-      if (title === "Create Story") {
-        await dispatch(createStory(fd)).unwrap();
+      let createdResult = null;
+      const isStory = title === "Create Story";
+
+      if (isStory) {
+        createdResult = await dispatch(createStory(fd)).unwrap();
       } else {
-        await dispatch(createPost(fd)).unwrap();
+        createdResult = await dispatch(createPost(fd)).unwrap();
       }
 
       SuccessToast((title || "Post") + " Successfully!");
+
+      const createdPost = Array.isArray(createdResult)
+        ? createdResult[0]
+        : createdResult;
+      const createdPostId = createdPost?._id || createdPost?.id || null;
 
       if (pageId) {
         try {
@@ -246,10 +273,44 @@ export default function UploadPostStory({
         } catch (err) {
           console.error("Failed to refresh posts after create:", err);
         }
+
+        if (location.pathname === `/trending-page-detail/${pageId}`) {
+          dispatch(
+            fetchPagePosts({
+              pageId,
+              filterType: "all",
+              commentFilter: "all",
+              applyFilter: true,
+            })
+          );
+        }
       }
 
       handleCloseModal();
-      
+
+      if (!isStory && pageId) {
+        if (typeof onPostCreated === "function") {
+          onPostCreated({ pageId, postId: createdPostId });
+        } else if (title === "Suggest Post") {
+          if (
+            location.pathname !== `/trending-page-detail/${pageId}` &&
+            location.pathname !== "/profile" &&
+            location.pathname !== "/other-profile"
+          ) {
+            navigate(`/trending-page-detail/${pageId}`, {
+              state: { postId: createdPostId },
+            });
+          }
+        } else {
+          navigate("/profile", {
+            state: {
+              id: pageId,
+              postId: createdPostId,
+              timestamp: Date.now(),
+            },
+          });
+        }
+      }
     } catch (err) {
       console.error("Post creation error:", err);
       const isPayloadTooLarge =
@@ -392,6 +453,8 @@ export default function UploadPostStory({
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                       <span>Posting...</span>
                     </>
+                  ) : typeof onProceedToSelectPage === "function" ? (
+                    "Next"
                   ) : (
                     "Post Now"
                   )}

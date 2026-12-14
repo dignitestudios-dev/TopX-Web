@@ -265,7 +265,21 @@ export default function Home() {
               <div className="text-center py-6 text-gray-500">
                 <p className="text-sm font-medium">No topic pages found</p>
                 <p className="text-xs mt-1">
-                  Try searching or create a new page
+                  <button
+                    type="button"
+                    onClick={() => navigate("/search-items")}
+                    className="hover:text-orange-500 hover:underline cursor-pointer"
+                  >
+                    Try searching
+                  </button>{" "}
+                  or{" "}
+                  <button
+                    type="button"
+                    onClick={() => setShowPageCreateModal(true)}
+                    className="text-orange-500 font-semibold hover:underline cursor-pointer"
+                  >
+                    create a new page
+                  </button>
                 </p>
               </div>
             )}
@@ -386,7 +400,24 @@ export default function Home() {
               <div className="text-center py-6 text-gray-500">
                 <p className="text-sm font-medium">No knowledge pages found</p>
                 <p className="text-xs mt-1">
-                  Try searching or create a new page
+                  <button
+                    type="button"
+                    onClick={() => navigate("/search-items")}
+                    className="hover:text-orange-500 hover:underline cursor-pointer"
+                  >
+                    Try searching
+                  </button>{" "}
+                  or{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dispatch(resetKnowledge());
+                      setShowKnowledgePageCreateModal(true);
+                    }}
+                    className="text-orange-500 font-semibold hover:underline cursor-pointer"
+                  >
+                    create a new page
+                  </button>
                 </p>
               </div>
             )}
@@ -475,11 +506,9 @@ export default function Home() {
                 className="flex items-center justify-between bg-[#f8f8f8] hover:bg-orange-50 border border-gray-100 hover:border-orange-200 rounded-xl p-4 cursor-pointer transition group"
                 onClick={() => {
                   setShowKpSelectTypeModal(false);
-                  if (knowledgePages?.length > 0) {
-                    setShowKpCategorySelector(true);
-                  } else {
-                    setShowKnowledgePageCreateModal(true);
-                  }
+                  setSelectedKpPageId(null);
+                  setSelectedKpSubTopics([]);
+                  setShowKpCreatePostModal(true);
                 }}
               >
                 <div className="flex items-center gap-3">

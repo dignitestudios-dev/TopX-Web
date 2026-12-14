@@ -329,17 +329,19 @@ const CreateSubscriptionModal = ({ isOpen, onClose, onSave, page }) => {
       <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[100]">
         <div className="bg-white w-[400px] py-4 rounded-2xl shadow-xl overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between border-b px-5 py-3">
-            <h2 className="text-[17px] font-semibold">Create New Interest Page</h2>
+          <div className="flex items-start justify-between gap-3 border-b px-5 py-3">
+            <h2 className="text-[17px] font-semibold">
+              Create an Interest you want to hold your interests in.
+            </h2>
             <button
               onClick={handleCloseModal}
-              className="text-gray-500 hover:text-gray-700"
+              className="text-gray-500 hover:text-gray-700 shrink-0 mt-0.5"
             >
               <X size={22} />
             </button>
           </div>
 
-          {/* ================= CREATE MODE ================= */}
+          {/* ================= CREATE MODE ============ ===== */}
           <div className="p-3">
             {!creating ? (
               <div className="space-y-5">
@@ -347,7 +349,9 @@ const CreateSubscriptionModal = ({ isOpen, onClose, onSave, page }) => {
                 <div className="flex flex-col items-center gap-2">
                   <div
                     onClick={() => setIsOptionsModalOpen(true)}
-                    className="w-28 h-28 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-orange-400 transition-all relative group select-none"
+                    className={`w-28 h-28 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-orange-400 transition-all relative group select-none ${
+                      errors.image ? "ring-2 ring-red-500" : ""
+                    }`}
                   >
                     {imagePreview ? (
                       isEmoji(imagePreview) ? (
@@ -362,7 +366,12 @@ const CreateSubscriptionModal = ({ isOpen, onClose, onSave, page }) => {
                         />
                       )
                     ) : (
-                      <FaPlus className="text-orange-500 text-3xl" />
+                      <div className="flex flex-col items-center justify-center text-center px-2 gap-1.5">
+                        <FaPlus className="text-orange-500 text-xl" />
+                        <span className="text-[11px] font-medium text-gray-600 leading-tight">
+                          Upload an image
+                        </span>
+                      </div>
                     )}
                     <input
                       ref={fileInputRef}

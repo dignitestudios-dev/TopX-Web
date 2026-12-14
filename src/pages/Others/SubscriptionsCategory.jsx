@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, TrendingUp, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Plus, TrendingUp, SlidersHorizontal } from "lucide-react";
 import { nofound, notes, postone, topics } from "../../assets/export";
 import Profilecard from "../../components/homepage/Profilecard";
 import { TbNotes } from "react-icons/tb";
@@ -17,6 +17,7 @@ import CollectionFeedPostCard from "../../components/global/CollectionFeedPostCa
 import TrendingPagesGlobal from "../../components/global/TrendingPagesGlobal";
 import SuggestionsPagesGlobal from "../../components/global/SuggestionsPagesGlobal";
 import { fetchMyPages } from "../../redux/slices/pages.slice";
+import PageCreateModal from "../../components/app/profile/PageCreateModal";
 import { Link, useNavigate } from "react-router";
 import ActiveStoryModal from "../../components/app/profile/ActiveStoryModal";
 import axios from "../../axios";
@@ -56,6 +57,7 @@ export default function SubscriptionsCategory() {
   const navigate = useNavigate();
   const collectionId = location.state?.id;
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [showPageCreateModal, setShowPageCreateModal] = useState(false);
   const [activeCommentPostId, setActiveCommentPostId] = useState(null);
   const [popup, setPopup] = useState({
     open: false,
@@ -283,10 +285,19 @@ export default function SubscriptionsCategory() {
 
         {/* Topic Pages */}
         <div className="px-4 py-4 bg-white rounded-xl mt-4 border border-gray-200 mb-4">
-          <h3 className="font-[500] text-lg mb-4 flex items-center gap-2">
-            <TbNotes className="w-5 h-5 text-orange-500" />
-            Topic Pages
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-[500] text-lg flex items-center gap-2">
+              <TbNotes className="w-5 h-5 text-orange-500" />
+              Topic Pages
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowPageCreateModal(true)}
+              className="bg-orange-500 text-white p-1.5 rounded-md hover:bg-orange-600 transition-colors cursor-pointer"
+            >
+              <Plus size={18} />
+            </button>
+          </div>
           <div className="space-y-4">
             {pagesLoading ? (
               Array.from({ length: 3 }).map((_, idx) => (
@@ -379,7 +390,21 @@ export default function SubscriptionsCategory() {
               <div className="text-center py-6 text-gray-500">
                 <p className="text-sm font-medium">No topic pages found</p>
                 <p className="text-xs mt-1">
-                  Try searching or create a new page
+                  <button
+                    type="button"
+                    onClick={() => navigate("/search-items")}
+                    className="hover:text-orange-500 hover:underline cursor-pointer"
+                  >
+                    Try searching
+                  </button>{" "}
+                  or{" "}
+                  <button
+                    type="button"
+                    onClick={() => setShowPageCreateModal(true)}
+                    className="text-orange-500 font-semibold hover:underline cursor-pointer"
+                  >
+                    create a new page
+                  </button>
                 </p>
               </div>
             )}
@@ -553,6 +578,11 @@ export default function SubscriptionsCategory() {
             dispatch(getCollectionFeed({ id: collectionId }));
           }
         }}
+      />
+
+      <PageCreateModal
+        isOpen={showPageCreateModal}
+        setIsOpen={setShowPageCreateModal}
       />
     </div>
   );

@@ -1103,6 +1103,7 @@ export default function KnowledgePostPageDetail({
       {openCreatePostModal && (
         <CreateKnowledgePostModal
           onClose={() => setOpenCreatePostModal(false)}
+          onPostCreated={() => setActiveSubTopic("All")}
           selectedPageId={pageId || knowledgePageDetail?._id}
           selectedSubTopics={activeSubTopic !== "All" ? [activeSubTopic] : []}
         />

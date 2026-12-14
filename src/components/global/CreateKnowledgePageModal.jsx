@@ -20,7 +20,7 @@ import EmojiPickerModal from "../app/profile/EmojiPickerModal";
 import { emojiUrlToFile, isEmoji } from "../../lib/helpers";
 import { SuccessToast, ErrorToast } from "./Toaster";
 
-export default function CreateKnowledgePageModal({ onClose }) {
+export default function CreateKnowledgePageModal({ onClose, onCreated }) {
   // FORM DATA
   const [formData, setFormData] = useState({
     name: "",
@@ -287,6 +287,10 @@ export default function CreateKnowledgePageModal({ onClose }) {
     const newErrors = {};
     const trimmedName = (formData.name || "").trim();
 
+    if (!imageFile && !previewImage) {
+      newErrors.image = "Please upload an image or choose an emoji.";
+    }
+
     if (!trimmedName) {
       newErrors.name = "Name is required";
     } else {
@@ -419,10 +423,13 @@ export default function CreateKnowledgePageModal({ onClose }) {
       });
       allFinalSubs.forEach((sub, i) => fd.append(`subTopic[${i}]`, sub));
 
-      await dispatch(createKnowledgePage(fd)).unwrap();
+      const createdPage = await dispatch(createKnowledgePage(fd)).unwrap();
       SuccessToast("Knowledge page created successfully!");
       dispatch(fetchMyKnowledgePages({ page: 1, limit: 10 }));
       dispatch(fetchMyPages({ page: 1, limit: 100 }));
+      if (typeof onCreated === "function") {
+        onCreated(createdPage);
+      }
       onClose();
     } catch (err) {
       console.error("Create Knowledge Page error:", err);
@@ -474,7 +481,7 @@ export default function CreateKnowledgePageModal({ onClose }) {
             className={`relative select-none ${isBusy ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
           >
             <div
-              className={`w-24 h-24 border-2 rounded-full flex items-center justify-center bg-orange-50 overflow-hidden ${errors.image
+              className={`w-28 h-28 border-2 rounded-full flex items-center justify-center bg-orange-50 overflow-hidden ${errors.image
                   ? "border-red-500"
                   : "border-orange-400 border-dashed"
                 }`}
@@ -492,7 +499,12 @@ export default function CreateKnowledgePageModal({ onClose }) {
                   />
                 )
               ) : (
-                <Upload className="text-orange-500" size={28} />
+                <div className="flex flex-col items-center justify-center text-center px-2 gap-1">
+                  <Upload className="text-orange-500" size={22} />
+                  <span className="text-[11px] font-medium text-orange-500 leading-tight">
+                    Upload an image
+                  </span>
+                </div>
               )}
             </div>
             <input
